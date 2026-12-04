@@ -1,0 +1,85 @@
+schema: aer-benchmark-v1
+experiment: aer_cross_animal_benchmark_20261012
+seeds: [0, 1, 2]
+split_seed: 20261012
+data:
+  raw_root: data/raw/odoherty_sabes_reaching
+  animals: [indy, loco]
+  region: M1
+  channels: 96
+  counts: merged_unique_electrode_events
+  stride_ms: 4
+  count_ms: 28
+  count_interval: closed
+  history_ms: 400
+  behavior_grid_ms: 4
+  behavior_lag_ms: 50
+  behavior: finger_minus10_columns_1_2_mm
+  velocity: central_difference_fixed_grid_then_linear_interpolation
+  smoothing_ms: 0
+  minimum_duration_s: 181
+  query_step_ms: 20
+context:
+  primary_seconds: 60
+  sensitivity_seconds: [30]
+  maximum_seconds: 60
+  style: first
+  chunk_seconds: 4
+  latent_semantics: c2_continuous_within_chunk_reset_between_chunks
+  reference_seconds: 32
+  target_gradient_steps: 0
+  fixed_moments_gate: 1.0
+  fixed_intervention_gate: 1.0
+model:
+  objective: current_only
+  encoder: GRU
+  projection: 64
+  hidden: 64
+  latent: 16
+  adapter: AER6
+  rank: 8
+  outputs: 12
+  code_mode: shared
+  context_width: 32
+  context_head_width: 32
+  e1_rank: 8
+  e1_outputs: 6
+training:
+  learning_rates: [0.001]
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  base_updates: 2000
+  adapter_updates: 1000
+  batch_size: 192
+  validation_every: 100
+  selection: maximum_source_validation_session_equal_r2_tie_earliest
+  early_stopping: false
+  regularization: 0.0001
+  train_context_seconds: [30, 60]
+  permitted_seconds_per_session: 300
+  source_rule: earliest_training_date_then_lexicographic_session
+statistics:
+  primary: arithmetic_mean_x_y_r2
+  weighting: session_equal
+  sensitivity_weighting: date_equal
+  cluster: animal_date
+  repetitions_first_average: [seed, context_repeat]
+  bootstrap_repeats: 10000
+  seed: 20261013
+  alpha: 0.05
+  multiplicity: holm_within_registered_family
+  noninferiority: bonferroni_one_sided_cluster_bootstrap_lower_bound
+  ni_margin: 0.01
+  ni_sensitivity: [0.005, 0.02]
+resources:
+  device: cuda
+  require_tmux: true
+  gpu_poll_seconds: 1800
+  progress_poll_seconds: 3600
+  max_gpu_hours: 96
+  max_disk_gib: 120
+  max_base_fits: 400
+  max_adapter_fits: 650
+  max_target_fits: 4000
+  max_prediction_files: 40000
+  pilot_required_before_training_lock: true

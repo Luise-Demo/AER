@@ -1,0 +1,7 @@
+extends: base.yaml
+track: intra_animal
+split: stratified_date_5fold
+base_training: single_source
+methods: [frozen, moments, e1, aer, static_moments, static_no_context, multisession_gru]
+interventions: [mean_code, donor_code, fixed_gate, fixed_code, fixed_both, no_moments]
+chronological_sensitivity: true

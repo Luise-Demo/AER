@@ -1,0 +1,147 @@
+{
+  "data_root": "data/raw/emotion_video_trail",
+  "input": {
+    "channels": 59,
+    "samples": null,
+    "sampling_rate": 200,
+    "amplitude_divisor": 100.0,
+    "sequence": "all original samples, no truncation/resampling"
+  },
+  "train": {
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "max_epochs": 100,
+    "patience": 15,
+    "weight_decay": 0.0,
+    "gradient_clip_norm": 5.0,
+    "selection": "val_macro_f1",
+    "torch_threads": 2,
+    "amp": false
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "class_order": [
+    0,
+    1,
+    2
+  ],
+  "models": {
+    "gru": {
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "pooling": "time_mean"
+    }
+  },
+  "small_group_n": 20,
+  "numerical_checks": {
+    "probability_atol": 1e-05,
+    "rtol": 0,
+    "prefix_atol": 0,
+    "predeclared_before_smoke": true
+  },
+  "first10s_run": "outputs/emotion_video_baselines/20261124_gru_first3_sessions",
+  "configuration_name": "gru_selected3dates_vs_matched3dates",
+  "run_id": "20261124_gru_selected3dates_vs_matched3dates",
+  "output_root": "outputs/emotion_video_baselines/20261124_gru_selected3dates_vs_matched3dates",
+  "report_root": "reports/emotion_video_baselines/20261124_gru_selected3dates_vs_matched3dates",
+  "fulltrial_run": "outputs/emotion_video_baselines/20261124_gru_first3_sessions_fulltrial",
+  "first10s_cache_run": "outputs/emotion_video_baselines/20261124_first10s",
+  "source_dates": {
+    "A": [
+      "2026-10-26",
+      "2026-11-02",
+      "2026-11-03"
+    ],
+    "B": [
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29"
+    ]
+  },
+  "source_names": {
+    "A": "selected3dates",
+    "B": "matched3dates",
+    "C": "first3sessions"
+  },
+  "target_label_counts": [
+    87,
+    83,
+    82
+  ],
+  "sampling_seed": 20261124,
+  "split_seed": 20261124,
+  "sampling_rule": "label order 0,1,2 then ascending date; exact integer largest-remainder quotas with chronological ties; trial_uid lexicographic order; one np.random.default_rng(20261124), choice without replacement per stratum; assert all candidate groups singleton, stop if incompatible",
+  "split_rule": "sorted group_id; stratified sklearn train_test_split on date x label, test_size=0.2, random_state=20261124; one split per source shared across inputs/seeds",
+  "internal_validation_fraction": 0.2,
+  "inputs": [
+    "first10s",
+    "fulltrial"
+  ],
+  "test_scopes": {
+    "other_dates": {
+      "source_models": [
+        "A"
+      ],
+      "expected_n": 769,
+      "expected_dates": 11
+    },
+    "common_future": {
+      "source_models": [
+        "A",
+        "B",
+        "C"
+      ],
+      "dates": [
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-13",
+        "2026-11-16"
+      ],
+      "expected_n": 393
+    },
+    "unseen_session_future": {
+      "source_models": [
+        "A",
+        "B",
+        "C"
+      ],
+      "dates": [
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-13",
+        "2026-11-16"
+      ],
+      "expected_n": 357
+    }
+  },
+  "primary_comparison": {
+    "scope": "common_future",
+    "input": "fulltrial",
+    "contrast": "A - B",
+    "metrics": [
+      "macro_f1",
+      "abs_negative_bias_pp",
+      "positive_recall"
+    ]
+  },
+  "bootstrap_seed": 271828,
+  "bootstrap_replicates": 2000,
+  "sensitivity": [
+    "seedwise differences",
+    "leave each common future date out",
+    "unseen_session_future",
+    "first10s source comparison"
+  ],
+  "exploratory": true,
+  "selection_history": "A dates chosen using historical results; not an independent confirmatory comparison; do not reselect dates, redraw B, select seeds, tune thresholds, or change hyperparameters using current test",
+  "test_policy": "seal all 12 new final checkpoints before any current formal test inference",
+  "preprocessing": "existing 59-channel float32 uV/100; no refilter, CAR, resampling, fitted normalization, or target adaptation",
+  "variable_length": "reuse FullTrialGRU dense causal recurrence and masked valid-time mean; full BPTT, equal loss per presentation, no length buckets"
+}

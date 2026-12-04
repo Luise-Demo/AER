@@ -1,0 +1,49 @@
+extends: configs/reaching/dynamics_controls.yaml
+
+experiment: indy_phaseB_cross_session_drift_v2
+
+data:
+  neural_region: M1
+
+outputs:
+  phaseB_root: outputs/reaching/phaseB
+
+cross_session:
+  source_session: indy_20160411_02
+  session_glob: indy_*.mat
+  primary_region: M1
+  formal_models:
+    - GRU-current
+    - GRU-future-MH-dense-[0:4:384ms]
+    - M3
+    - M6-nonlinear
+  source_normalization: true
+  target_stat_normalization_analysis_only: true
+  future_horizon_steps: [16, 32, 48, 64, 96]
+  primary_horizon_steps: [32, 64]
+  latent_horizon_steps: [16, 32, 64, 96]
+  target_lag_candidates_ms: [0.0, 25.0, 50.0, 75.0, 100.0, 150.0, 200.0]
+  direction_bins: 8
+  speed_bins: 3
+  minimum_behavior_bin_samples: 100
+  minimum_valid_behavior_bins: 12
+  linear_transition_alpha_candidates: [0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0]
+  decoder_alpha_candidates: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+  oracle_linear_max_fit_samples: 30000
+  target_f_epochs: 35
+  target_f_patience: 6
+  target_f_batch_size: 192
+  target_f_learning_rate: 0.001
+  target_f_weight_decay: 0.0001
+  target_f_gradient_clip: 1.0
+  bootstrap_samples: 2000
+  bootstrap_seed: 20260902
+  smoke_target_count: 3
+  canonical_block_steps: 1000
+  canonical_blocks_per_session: 4
+  multivariable_min_sessions: 25
+
+quality_control:
+  minimum_duration_s: 60.0
+  minimum_position_std_mm: 1.0
+  minimum_velocity_std_mm_s: 1.0

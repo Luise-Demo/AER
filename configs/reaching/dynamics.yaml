@@ -1,0 +1,57 @@
+extends: configs/reaching/baselines.yaml
+
+latent_model:
+  projection_dim: 64
+  hidden_dim: 64
+  latent_dim: 16
+  num_layers: 1
+  dropout: 0.05
+  sequence_length_ms: 400.0
+  training_sample_stride: 4
+  batch_size: 192
+  evaluation_batch_size: 384
+  num_workers: 0
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  epochs: 35
+  patience: 6
+
+dynamics_defaults:
+  dt_s: 0.004
+  linear_mode: discrete
+  hidden_dim: 32
+  activation: silu
+
+ablation_arms:
+  m3_no_dynamics:
+    kind: none
+    train_rollout_steps: 0
+    lambda_latent: 0.0
+    lambda_future_velocity: 0.0
+  m4_one_step:
+    kind: linear
+    train_rollout_steps: 1
+    lambda_latent: 1.0
+    lambda_future_velocity: 0.0
+  m5_multi_step:
+    kind: linear
+    train_rollout_steps: 32
+    lambda_latent: 1.0
+    lambda_future_velocity: 0.0
+  m6_multi_step_future:
+    kind: linear
+    train_rollout_steps: 32
+    lambda_latent: 1.0
+    lambda_future_velocity: 1.0
+  m6_nonlinear_future:
+    kind: residual_mlp
+    train_rollout_steps: 32
+    lambda_latent: 1.0
+    lambda_future_velocity: 1.0
+
+evaluation:
+  future_horizon_steps: [4, 8, 16, 32]
+  rollout_steps: 32
+  autocorrelation_max_steps: 64
+  direction_bins: 8

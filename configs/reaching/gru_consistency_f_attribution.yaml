@@ -1,0 +1,28 @@
+extends: configs/reaching/dynamics_controls.yaml
+
+experiment: reaching_gru_consistency_and_f_attribution_v1
+
+outputs:
+  audit_root: outputs/reaching/audit
+
+consistency_control:
+  region: all
+  common_future_steps: 96
+  checkpoint_selection_step: 32
+  conditions:
+    short_span_loss:
+      loss_stop_step: 32
+    long_span_loss:
+      loss_stop_step: 96
+
+transition_attribution:
+  regions: [all, M1]
+  seeds: [0, 1, 2]
+  horizon_steps: [8, 16, 32, 48, 64, 96]
+  primary_bootstrap_steps: [32, 48, 64]
+  bootstrap_block_steps: 1000
+  bootstrap_block_seconds: 4.0
+  bootstrap_samples: 2000
+  bootstrap_seed: 20260902
+  train_latent_scale_sample_step: 4
+  canonical_block_steps: 1000

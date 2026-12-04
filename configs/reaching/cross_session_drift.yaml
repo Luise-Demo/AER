@@ -1,0 +1,32 @@
+extends: configs/reaching/dynamics_controls.yaml
+
+experiment: indy_cross_session_dynamics_drift_v1
+
+data:
+  neural_region: M1
+
+outputs:
+  drift_root: outputs/reaching/cross_session_drift
+
+cross_session:
+  source_session: indy_20160411_02
+  session_glob: indy_*.mat
+  primary_region: M1
+  models: [m3_no_dynamics, m6_nonlinear_future, direct_future_gru]
+  normalization_conditions: [source, target_oracle]
+  future_horizon_steps: [16, 32, 64, 96]
+  dynamics_horizon_steps: [4, 16, 32, 64]
+  direction_bins: 8
+  minimum_behavior_bin_samples: 128
+  oracle_linear_alpha: 0.001
+  oracle_linear_max_fit_samples: 30000
+  bootstrap_samples: 2000
+  bootstrap_seed: 20260901
+  smoke_target_count: 5
+  canonical_time_samples_per_trial: 512
+  canonical_trials_per_session: 4
+
+quality_control:
+  minimum_duration_s: 60.0
+  minimum_position_std_mm: 1.0
+  minimum_velocity_std_mm_s: 1.0

@@ -1,0 +1,81 @@
+experiment: reaching_external_neurobench_v1
+
+data:
+  root: data/raw/odoherty_sabes_reaching
+  cache_root: outputs/reaching/external_neurobench/cache
+  primary_sessions:
+    - indy_20160622_01
+    - indy_20160630_01
+    - indy_20170131_02
+  secondary_sessions:
+    - loco_20170210_03
+    - loco_20170215_02
+    - loco_20170301_05
+
+neurobench:
+  required_version: 2.3.0
+  release_commit: e521c28f5798cb40bb9423758bf066dad53fe070
+  repository_url: https://github.com/NeuroBench/neurobench
+  repository_checkout: third_party/neurobench
+  spike_sorting: false
+  stride_s: 0.004
+  bin_width_s: 0.028
+  biological_delay_steps: 0
+  primary_history_steps: 50
+  normalization: none
+  target: cursor_position_discrete_derivative
+  published_train_validation_fraction: 0.75
+  train_fraction_within_pool: 0.80
+  final_refit: false
+
+official_ann:
+  dataset_bin_width_s: 0.004
+  dataset_train_ratio: 0.50
+  buffer_s: 0.200
+  layer1: 32
+  layer2: 48
+  dropout: 0.50
+  public_indy_reference: 0.593
+  smoke_range: [0.40, 0.80]
+
+models:
+  projection_dim: 64
+  hidden_dim: 64
+  latent_dim: 16
+  num_layers: 1
+  dropout: 0.05
+  m6_rollout_steps: 32
+  m6_dynamics_hidden_dim: 32
+  m6_lambda_latent: 1.0
+  m6_lambda_future_velocity: 1.0
+
+training:
+  seeds: [0, 1, 2]
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 512
+  evaluation_batch_size: 2048
+  training_sample_stride: 4
+  epochs: 30
+  patience: 6
+  gradient_clip: 1.0
+  deterministic: true
+
+project_protocol_control:
+  enabled: true
+  config: configs/reaching/baselines.yaml
+  sequence_length_ms: 400.0
+
+outputs:
+  root: outputs/reaching/external_neurobench
+  report: REACHING_EXTERNAL_NEUROBENCH_REPORT.md
+
+public_reference:
+  Baseline ANN: 0.593
+  Baseline SNN: 0.593
+  GRU-t2: 0.621
+  tinyRSNN: 0.660
+  bigSNN: 0.698
+  GRU-t1: 0.707
+  AEGRU: 0.710

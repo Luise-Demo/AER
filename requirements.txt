@@ -1,0 +1,14 @@
+numpy==1.26.4
+scipy==1.15.3
+pandas==2.3.3
+torch==2.12.0+cu126
+scikit-learn==1.7.2
+matplotlib==3.10.9
+h5py==3.16.0
+PyYAML==6.0.3
+pillow==12.2.0
+neurobench==2.3.0
+exceptiongroup==1.3.1
+tomli==2.4.1
+Pygments==2.20.0
+packaging==26.0

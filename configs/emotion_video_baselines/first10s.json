@@ -1,0 +1,24 @@
+{
+  "run_id": "20261124_first10s",
+  "data_root": "data/raw/emotion_video_trail",
+  "output_root": "outputs/emotion_video_baselines/20261124_first10s",
+  "report_root": "reports/emotion_video_baselines/20261124_first10s",
+  "split_seed": 20261124,
+  "seeds": [0, 1, 2],
+  "input": {"channels": 59, "samples": 2000, "sampling_rate": 200, "amplitude_divisor": 100.0},
+  "welch": {"window": "hann", "nperseg": 400, "noverlap": 200, "nfft": 400, "detrend": "constant", "scaling": "density", "average": "mean", "bands": [[1,4],[4,8],[8,13],[13,30],[30,45]], "epsilon": 1e-12},
+  "train": {"optimizer": "Adam", "learning_rate": 0.001, "batch_size": 32, "max_epochs": 100, "patience": 15, "weight_decay": 0.0, "gradient_clip_norm": 5.0, "selection": "val_macro_f1", "torch_threads": 2, "amp": false},
+  "models": {
+    "eegnet": {"F1": 8, "D": 2, "F2": 16, "temporal_kernel": 100, "separable_kernel": 16, "pool_sizes": [4,8], "dropout": 0.5, "spatial_max_norm": 1.0, "classifier_max_norm": 0.25, "batchnorm_eps": 0.001, "batchnorm_momentum": 0.01},
+    "gru": {"hidden_size": 64, "num_layers": 1, "bidirectional": false, "dropout": 0.0, "pooling": "time_mean"},
+    "cnn": {"widths": [16,32,64], "kernels": [15,9,5], "strides": [2,2,2], "dropout": 0.25}
+  },
+  "logreg_C": [0.001,0.01,0.1,1.0,10.0],
+  "C_validation_rule": "next three session IDs in cyclic sorted order, fixed before fitting",
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 271828,
+  "small_group_n": 20,
+  "permutation_seed": 314159,
+  "deep_hyperparameter_search": "none; one fixed configuration per model",
+  "class_order": [0,1,2]
+}

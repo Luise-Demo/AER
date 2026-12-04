@@ -1,0 +1,27 @@
+extends: configs/reaching/phaseC1_part_b.yaml
+experiment: indy_phaseC1_part_c_v1
+phaseC1_partC:
+  tracks: [main, cross]
+  ranks: [2, 4, 8]
+  oracle_epochs: 35
+  oracle_patience: 6
+  oracle_sample_step: 16
+  oracle_max_train_queries: 4096
+  oracle_max_validation_queries: 2048
+  bank_states_per_session: 128
+  bank_matching_batch: 512
+  basis_ridge: 0.000001
+  recovery_denominator_min: 0.01
+  selection_tolerance_r2: 0.005
+  teacher_state_weight: 0.1
+  function_matching_weight: 0.1
+  function_scale_floor: 0.0001
+  coefficient_penalty: 0.0001
+  context_width: 32
+  context_head_width: 32
+  diagnostic_stride: 16
+  cached_context_repeats: 3
+  primary_gate: false
+  gate_ablation: true
+  shared_f_control: true
+  optional_joint_refinement: false

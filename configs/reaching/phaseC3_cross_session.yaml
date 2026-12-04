@@ -1,0 +1,61 @@
+extends: configs/reaching/phaseC3_encoder_F_audit.yaml
+experiment: phaseC3_common_native_AER_sensitivity_v1
+phaseC3_cross:
+  source_session: indy_20160411_02
+  inherited_folds: outputs/reaching/phaseC2_aer/phaseC2_development_folds.csv
+  seeds: [0, 1, 2]
+  encoders: [GRU, TCN]
+  families: [D, F]
+  adapters: [common, native]
+  target_output_budget: 12
+  operator_basis_rank: 8
+  code_mode: shared
+  context_width: 32
+  context_head_width: 32
+  reference_context_seconds: 32
+  primary_context_seconds: 60
+  secondary_context_seconds: [30]
+  train_context_seconds: [30, 60]
+  evaluation_context_styles: [first, random]
+  evaluation_random_repeats: 3
+  context_aggregation: equal_weight_first_plus_three_random
+  context_qz: independent_reset_100bin_windows
+  epochs: 50
+  patience: 8
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  episodes_per_session: 2
+  query_batch_size: 192
+  evaluation_batch_size: 384
+  training_sample_step: 4
+  validation_sample_step: 8
+  evaluation_sample_step: 1
+  source_identity_weight: 0.0001
+  target_trust_weight: 0.0001
+  channel_diagonal_weight: 0.0001
+  channel_mixing_weight: 0.0001
+  future_behavior_horizons_ms: [64, 128, 256, 384]
+  future_selection_horizons_ms: [128, 256]
+  future_teacher_weight: 0.0
+  future_basis_rank: 4
+  future_basis_gate: false
+  oracle_epochs: 35
+  oracle_patience: 6
+  oracle_sample_step: 16
+  oracle_max_train_queries: 4096
+  oracle_max_validation_queries: 2048
+  bank_states_per_session: 128
+  basis_ridge: 0.000001
+  function_matching_weight: 0.1
+  cached_context_repeats: 3
+  diagnostic_horizons_ms: [64, 128, 256]
+  diagnostic_stride: 16
+  function_scale_floor: 0.0001
+  coefficient_penalty: 0.0001
+  context_F_gate_mean_oracle_gain: 0.01
+  context_F_gate_session_sd: 0.01
+  context_F_gate_required_folds: 2
+  context_F_gate_selection: validation_only_after_Shared_F_seed_means_60s_128_256ms
+  progress_poll_seconds: 3600
+  gpu_poll_seconds: 1800

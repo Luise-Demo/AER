@@ -1,0 +1,23 @@
+extends: configs/reaching/phaseC1_encoder_adapter.yaml
+experiment: indy_phaseC1_part_b_v1
+phaseC1_partB:
+  locations: [E2, E1, E6, E3, E4, E5]
+  ranks: [4, 2, 8]
+  budgets: [6, 11]
+  observation_settings: [true, false]
+  context_width: 32
+  context_head_width: 32
+  source_identity_weight: 0.0001
+  source_identity_queries: 192
+  moment_weight: 0.0
+  temporal_weight: 0.0
+  screen_seed: 0
+  followup_seeds: [1, 2]
+  shortlist_size: 3
+  shortlist_rule: best_per_budget_then_best_unrepresented_location
+  final_tolerance_r2: 0.005
+  decoder_adapter_coefficients: 4
+  decoder_oracle_ridge: 0.01
+  alpha_E: retained_original_gate
+  rank_parameterization: shared_right_factor_bank
+  selection_horizon_ms: 0

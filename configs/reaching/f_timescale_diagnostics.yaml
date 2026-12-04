@@ -1,0 +1,26 @@
+extends: configs/reaching/phaseB_cross_session_drift.yaml
+
+experiment: reaching_f_timescale_and_behavior_diagnostic_v1
+
+outputs:
+  f_diagnostics_root: outputs/reaching/f_diagnostics
+
+f_diagnostics:
+  schema_version: 1
+  horizon_steps: [1, 4, 8, 16, 32, 48, 64, 96]
+  primary_horizon_steps: [32, 64]
+  representative_horizon_steps: [16, 32, 64]
+  scale_horizon_steps: [1, 16, 32, 64]
+  evaluation_batch_size: 1024
+  epsilon: 1.0e-8
+  psd_sampling_rate_hz: 250.0
+  psd_bands_hz:
+    - [0.0, 2.0]
+    - [2.0, 8.0]
+    - [8.0, 30.0]
+    - [30.0, 125.0]
+  representative_selection:
+    near: nearest usable non-source session by absolute elapsed day
+    medium: usable 70--100 day session nearest to the predeclared 85-day midpoint
+    far: usable session above 200 days with the largest absolute elapsed day
+

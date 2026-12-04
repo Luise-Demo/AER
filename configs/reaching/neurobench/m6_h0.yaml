@@ -1,0 +1,2 @@
+extends: configs/reaching/neurobench/official.yaml
+run_model: M6-h0

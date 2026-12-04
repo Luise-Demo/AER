@@ -1,0 +1,33 @@
+extends: configs/reaching/base.yaml
+
+ridge:
+  history_candidates_ms: [100.0, 200.0, 400.0]
+  tap_stride_ms: 20.0
+  alpha_candidates: [0.1, 1.0, 10.0, 100.0]
+  lag_selection_history_ms: 200.0
+  lag_selection_alpha: 10.0
+  max_fit_samples: 30000
+  prediction_chunk_size: 2048
+
+gru:
+  projection_dim: 64
+  hidden_dim: 64
+  num_layers: 1
+  dropout: 0.05
+  sequence_length_ms: 400.0
+  training_sample_stride: 4
+  batch_size: 256
+  evaluation_batch_size: 512
+  num_workers: 0
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  epochs: 35
+  patience: 6
+
+evaluation:
+  future_horizon_steps: [4, 8, 16, 32]
+
+training:
+  seeds: [0, 1, 2]
+  deterministic: true

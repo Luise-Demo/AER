@@ -1,0 +1,28 @@
+experiment: odoherty_reaching_single_session_v1
+
+data:
+  root: data/raw/odoherty_sabes_reaching
+  cache_root: data/cache/odoherty_reaching_v1
+  session: indy_20160411_02
+  # Merge all hash/sorted unit event streams per electrode; unit identity is discarded.
+  neural_source: threshold_crossings
+  # Resolved from chan_names metadata; channel_registry can enforce an exact order.
+  neural_region: all
+
+preprocessing:
+  bin_window_ms: 28.0
+  stride_ms: 4.0
+  velocity_smoothing_ms: 0.0
+
+split:
+  fractions: [0.70, 0.15, 0.15]
+  behavior_lag_candidates_ms: [0.0, 50.0, 100.0, 150.0, 200.0]
+
+diagnostics:
+  seed: 0
+  num_channels: 6
+  trace_duration_s: 20.0
+
+outputs:
+  sanity_root: outputs/reaching/sanity
+  experiment_root: outputs/reaching/single_session

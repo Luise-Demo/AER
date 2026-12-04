@@ -1,0 +1,160 @@
+项目迁移与研究交接说明（给新服务器上的 Codex）
+整理日期：2026-11-20，北京时间（Asia/Shanghai）
+原项目目录：/home/liudemao/work project
+本文件中的相对路径均相对于解压后的项目根目录。
+
+一、先读这段
+
+这是灵长类神经信号连续运动解码项目的完整非数据集归档。当前研究主线是 AER（Amortized Encoder Reparameterization，摊销式编码器重参数化）：利用目标会话短段无标签神经上下文，生成观测校正与低秩编码器调整，以改善跨会话二维速度解码。当前论文题目为“Context-conditioned low-rank adaptation for cross-session neural decoding”。早期显式潜在动力学 F、GRU/TCN 对照和跨会话漂移实验也完整保留。
+
+本次只整理、压缩和核验归档，没有重新训练、修改历史指标或重新进行科学验收。下述数字来自已保存的最终报告与机器可读统计表。最近一轮科学诊断完成于 2026-10-30；最近论文交付更新于 2026-11-09。旧 PROGRESS、watcher、IMPLEMENTATION_HANDOFF 文件可能停留在中间阶段，不能据此自动重启历史任务。
+
+优先阅读：本文件 → README.md → reports/INDEX.md → 本次任务对应的最终报告、配置和代码。README 首部的“交接版本 2026-10-13”较早，其中已有后续更新；最新 Indy 诊断务必额外阅读 reports/indy_aer_diagnosis_20261030/REPORT.md。
+
+二、研究目标与模型
+
+1. 建立可靠的单会话神经解码基线，量化不同会话、日期和动物之间的性能下降。
+2. 区分观测统计漂移、编码器表征不匹配和预测流不匹配；检验短段无标签目标上下文能恢复多少性能。
+3. 当前重点：比较 AER、冻结底座 Frozen、直接目标均值/标准差校正 Moments、静态适配和纯上下文门控；判断收益是否超出简单统计校正，以及目标条件化本身是否有稳定贡献。
+4. 历史问题：显式潜在 transition F 是否提供超出不推进 latent 的 identity 和直接未来预测头的价值；区分窗口内 GRU recurrence、模型潜在几何与无新观测 rollout。
+5. 检验动物内跨会话推广、跨动物迁移、共享联合训练、外部 NoMAD/MPA 对照及部署成本；保留负结果，不把相对基线改善等同于成功解码。
+
+主线计算：神经事件 → 因果通道计数 → 训练侧归一化/目标统计校正 → 历史窗口 → encoder → latent z → decoder → 二维速度。AER 从源参考和目标 context 生成 gate/code，用于通道、输入投影和编码器算子调整；位置和参数定义以阶段代码为准。主 AER 测试阶段不读取目标行为标签、不作目标梯度更新，读出冻结。历史 M6 另有 z 经 F 多步推进后解码未来速度；M3 是不含显式 F 的对照。
+
+三、当前实验结果（不同协议不能直接混合排名）
+
+A. 动物内跨会话：单会话底座，连续全时段 R²
+
+动物/测试规模                 Frozen       Moments       AER
+Indy，37 会话/34 日期          0.0690        0.1807       0.4822
+Loco，10 会话/10 日期         -0.3556       -0.0894       0.2183
+Chewie（DANDI C），4 日期      0.3182        0.3481       0.4598
+DANDI M，2 日期               0.0816        0.1583       0.2877
+DANDI T，2 日期              -0.002        -0.023       -0.022
+
+T 的精确值请读取 reports/dandi_aer_validation_20261029/summary.csv；正式报告四舍五入为 Frozen=-0.002、Moments=-0.023、AER=-0.022。上表前三方法为同一动物/设置内比较，不是跨数据集的公平排名。主要正向证据是已测动物内跨会话改善；不能据此声称跨动物成功或稳定生理动力学。
+
+来源：outputs/reaching/aer_cross_animal_benchmark_20261012/report/FINAL_REPORT.md；reports/dandi_aer_validation_20261029/REPORT.md；reports/arxiv_aer_20261109/evidence_summary.json。论文统计由全体测试会话产生，不由展示用轨迹筛选产生。
+
+B. 强多会话底座揭示了 Moments 的重要性（2026-10-30）
+
+Indy 5 折、3 种子、37 会话/34 日期；底座每折用 6 个源训练会话。Frozen / Moments / 原 AER 的平均 R² 为 0.3404 / 0.4891 / 0.4929。
+Moments−Frozen：+0.1488，日期聚类 95% CI [0.0453, 0.3008]，Holm p=0.00198，获支持。
+AER−Moments：+0.0038，95% CI [-0.0166, 0.0215]，Holm p=0.72029，证据不足。
+这说明不能仅靠较弱 Frozen 对照，宣称原 AER 在强底座上稳定超越统计校正。
+来源：reports/indy_multisession_moments_20261030/REPORT.md；新预测和完成审计在 outputs/reaching/indy_multisession_moments_20261030/revision2/。111 份新 Moments 预测、333 个三方法评分已独立核验；无重训、无目标梯度更新。
+
+C. 最新 Indy AER 机制/改进诊断（2026-10-30）
+
+25 个分支、2775 份预测；新训练 45 个底座和 135 个适配器；另有 30 个源开发案例、90 次少量标签修复拟合。目标正式测试梯度步数为 0。
+
+固定 Moments 后，静态残差 R²=0.5005，条件残差 R²=0.5114。
+条件残差−Moments：+0.0222，95% CI [0.0125, 0.0322]，29/37 会话改善，Holm p=0.00098，获支持。
+条件残差−静态残差：+0.0109，95% CI [0.0021, 0.0196]，Holm p=0.09455，校正后证据不足。不能把全部 +0.0222 收益归因于目标条件化。
+完整条件 AER−静态 gate/调整：-0.0131，区间跨零；逐会话归一化−共同统计量归一化：-0.0064，区间跨零。
+旧 AER 关闭统计校正，R² 从 0.4929 降到 0.3179；用源平均代码替代目标代码后为 0.4899。旧模型测试时简单固定 gate=1 只到 0.4958，未确立稳定收益。上述为固定检查点干预，不等于重训最优能力。
+源开发监督修复中 Moments / AER / 11 维代码修复 / projector 修复 / readout 修复为 0.3102 / 0.3255 / 0.3868 / 0.5150 / 0.4224。这些使用源开发标签，不是正式无标签测试同权限排名，也不是严格数学上界。
+
+当前最明确结论：固定统计校正后的编码器残差适配优于 Moments；上下文生成稳定优于静态适配尚未完全确立。
+可供下一轮讨论的方向：固定 Moments＋残差作为起点；仅在隔离源开发数据上学习代码/projector 教师，再检验上下文预测修正；同时保留静态强基线。必须在未参与开发的新会话/动物上确认，不能将历史暴露数据重新称为全新确认集。此处是研究建议，不是已授权启动的新实验。
+来源：reports/indy_aer_diagnosis_20261030/REPORT.md、REPRODUCE.md、completion_audit.json、FINAL_REQUIREMENTS_AUDIT.json；代码 src/scripts/indy_aer_diagnosis.py、src/scripts/report_indy_aer_diagnosis.py。
+
+D. DANDI 000688 第二数据集验证（2026-10-29）
+
+固定数据版本 0.250122.1735；原目录有 111 个经校验 NWB，本包排除这些数据。正式选择 28 个 CO 会话：C/M/T 各自训练、验证和测试；J 的 3 个会话只用于跨被试测试。完成 18 个底座、54 个适配器拟合和 510 份预测，完成审计 status=complete。
+单/多会话底座 AER 全时段 R²：C=0.460/0.512，M=0.288/0.331，T=-0.022/0.011。
+M 多会话 Moments=0.369，高于 AER=0.331，必须保留这一反例。
+C/M 单会话运动时段 AER=0.668/0.495；这些与全时段分数不是同一评估分布。
+J 的 6 个来源/底座设置中有 5 个 AER 平均 R² 为负；不能宣称无标签跨被试迁移成功。C/M/T 只有 4/2/2 个测试日期，统计为小样本探索性证据；种子、重叠窗口不能扩大独立样本数。
+NWB 按 M1 电极标签固定 96 维，仅合并可用 sorted units。T 的源会话只有 4–7 个有 sorted-unit 的 M1 电极，C/M 为 27–40 个；这是信号覆盖诊断，不是通道数因果实验。通道编号对应不代表不同动物的神经元功能对齐。
+来源：reports/dandi_aer_validation_20261029/REPORT.md、selected_sessions.csv、summary.csv、completion_audit.json；src/scripts/run_dandi_aer_validation.py；src/body/data/dandi_reaching.py。
+
+E. 跨动物、联合训练与外部基线（2026-10-13 完成）
+
+47 个文件（Indy 37 会话/34 日期，Loco 10 会话/10 日期）；174 项核心和 108 项外部源训练，13731 份预测重算通过，17 个封存锁通过，主审计 completed、目标访问审计 passed。
+60 秒上下文自然源预算下，Indy→Loco / Loco→Indy 无标签 AER R²=-0.8501/-0.0806，未建立成功跨动物解码。共享联合模型 8 项主非劣比较均未通过 0.01 界。
+Indy 统一外部多源协议：AER/MPA/NoMAD R²=0.5173/0.3137/-0.2925；AER 两项校正比较获支持，单源比较证据不足。该协议不同于上面的 0.4929 多会话补测，不能混作同一分数。
+NoMAD 原生 train_epoch 入口不兼容，实际完成的是复用作者算子的本项目变体；不能声称完整原论文性能复现。外部比较匹配许可数据和时间支持，未匹配优化计算与重复标签曝光。该轮 CPU 累计 123.4775 worker 小时是历史特批执行记录，不代表 GPU 性能或硬件能耗。
+来源：outputs/reaching/aer_cross_animal_benchmark_20261012/report/FINAL_REPORT.md、COMPLETION_AUDIT.json、TARGET_ACCESS_AUDIT.json、COST_TRADEOFFS.md。
+
+F. 历史 F、GRU/TCN 和跨会话诊断
+
+Phase C/C.1/C.2 已研究 O/E/F 适配。AER 改善 current decoding，但递归 F 未建立相对匹配直接未来模型的总体优势；Loco 部分历史实验误差虽减少，绝对 R² 仍为负。
+Phase C.3 的 432 个 source fits（主实验 216＋短历史 216）与三类 cross 模型各 72 个已完成；最终审计 passed。GRU 每个 query 从零状态独立处理完整窗口，没有跨 query hidden-state carry。主 400 ms 比较为输入 [batch,100,96]、16D latent、12 sessions×2 encoders×3 objectives×3 seeds。
+Pure F Gain 比较同一 checkpoint 的 learned rollout 与 identity，不能等同 M6−M3。within-session 128 ms 的 Direct Future 对 GRU/TCN 均更强；cross adaptation 缩小差距，未建立稳定 encoder-specific F 优势。结论限于模型状态、窗口内时间处理和预测，不证明真实神经动力学、稳定生理流形或“F 被 GRU recurrence 吸收”。
+入口：reports/local/outputs/reaching/phaseC3_encoder_F_audit/PHASEC3_GRU_RECURRENCE_AND_EXPLICIT_F_REPORT.md；outputs/reaching/phaseC3_encoder_F_audit/PHASEC3_FINAL_COMPLETION_AUDIT.json；其他阶段由 reports/INDEX.md 定位。
+
+四、数据与统计约定
+
+主线常用：M1 固定 96 电极；28 ms 因果 count window；4 ms stride；100 bins 历史；50 ms behavior lag；16D latent。100 个计数箱的原始信号支持为 424 ms，不能只按“400 ms 历史”判断不重叠。部分早期/外部实验不同，以 resolved config 为准。
+神经窗口终点 t 的 current label 为 v(t+lag)，future 为 v(t+lag+h)。4 ms stride 下 128/256/384 ms 对应 32/64/96 steps。速度通常 mm/s；DANDI 由 cm/s 转换，其他外部原生单位另核对。
+主统计通常先算 x/y R² 算术平均，再平均同一目标会话的 3 个种子，最后会话等权；配对区间/检验按日期聚类。不是先平均模型预测，也不把时间窗、种子当独立会话或动物。
+完整神经支持、行为插值/差分支持、context 边界、future horizon 都要隔离。source train/validation/test、目标无标签 context 与评分标签权限必须明确。重新实验要登记比较族、数据角色、seed、预算、选模和多重比较修正。
+
+五、论文与展示材料
+
+最新稿件：reports/arxiv_aer_20261109/AER_arxiv_draft.pdf（17 页，正文 5 图、附录 2 图）；可编辑工程 overleaf_project/，Overleaf 包 AER_Overleaf_20261109.zip，arXiv 源文件包 AER_arxiv_source_20261109.zip。VALIDATION.json 记载本地解压编译、22 项数值与引用检查通过；未进行远程 Overleaf 编译，尚未上传 arXiv。
+作者：Demao Liu、Ting Gao、Jingqiao Duan；Ting Gao 通讯，邮箱尚待提供。作者、单位和投稿状态详见该目录“作者阅读说明.md”。
+Chewie/Indy 主图最新版：reports/c_indy_main_figure_20261030_v6/。部分轨迹为预选四个 session 内按 seed 0 的 AER 单 reach 分数事后选出的最高 64 次示例；不能将展示样本视为代表性抽样。统计列覆盖全部测试会话。
+NetSciX 投稿、开题/中期、汇报、Beamer、历版图件与源文件均在 reports/ 下保留。论文 overleaf_project/data/ 是统计汇总表，应保留，不属于此次排除的原始数据集；仅修改论文和汇总图通常无需原始神经数据。
+
+六、目录导航
+
+src/body/data/：MAT/NWB 读取、时间支持、归一化、划分、权限合同。
+src/body/models/：encoder、decoder、F、各阶段 AER/门控/残差模型。
+src/body/trainers/：拟合与训练流程。
+src/body/evaluation/：提取、诊断、统计和报告。
+src/body/benchmarks/：NeuroBench、NoMAD、MPA 包装。
+src/scripts/：阶段 CLI、汇总、绘图、审计及历史运行队列。
+configs/reaching/：各阶段 YAML；aer_benchmark/ 是独立配置族。
+outputs/reaching/：检查点、预测（含对应评分真值和索引）、latent 派生结果、日志、统计表、封存与报告。
+reports/：报告、稿件、图、演示材料；reports/local/ 是历史报告本地链接视图。
+tests/、tools/verify_project.py：测试与旧迁移验证入口。
+third_party/：固定外部源码、测试工具、验证器和许可证。
+migration/：原迁移证据；server_transfer_20261120/ 是本次环境快照、打包脚本、纳入/排除清单。
+.venvs/ 与 data/.tools/：项目内已有环境、依赖缓存、下载工具，随包保留；不保证换机器直接可执行。
+
+七、本次压缩范围与排除规则
+
+归档以当前项目目录为边界，保留隐藏内容、代码、配置、所有实验模型和结果、论文、图表、第三方源码及项目内环境。保留软链接本身，不跟随到项目外。
+排除原始 MAT/NWB 数据、已识别原始神经/行为预处理缓存、外部方法 source_arrays/neural_only 输入数组和 NoMAD 自带真实示例数据。具体逐文件路径、字节数与原因见 migration/server_transfer_20261120/excluded_datasets.jsonl；规则在同目录 package_project.py。
+保留数据下载元信息、校验清单、数据角色/通道/时间合同和配置，便于另行恢复数据。也保留预测、评分真值、latent、oracle 结果及绘图数组，它们是实验产物。因此“排除数据集”不表示归档中没有任何由数据产生的数值。
+软件包自测用小型 synthetic fixtures 保留；不按 .npz 或 data 目录名一刀切，避免误删检查结果与论文统计数据。migration_exports/ 为本次打包输出，不递归收入自身。没有删除或改写原始数据、历史模型、结果或报告。
+项目外主 Python 环境 /home/liudemao/miniconda3/envs/mtenv 不在包内；本包不是容器镜像。原目录 .git 没有可用项目提交历史，不能假定迁移后已有远端或 commit。
+
+八、新服务器恢复步骤
+
+1. 将 .tar.zst 和同名 .sha256 文件传到新服务器同一目录；先运行：
+   sha256sum -c work_project_no_datasets_20261120.tar.zst.sha256
+   mkdir -p /your/destination
+   tar --zstd -xf work_project_no_datasets_20261120.tar.zst -C /your/destination
+   cd '/your/destination/work project'
+   若 tar 无 --zstd，可用 zstd -dc 压缩包 | tar -xf - -C 目标目录。
+   目标需留出归档和解压文件的空间；精确原始字节数见 package_summary.json。
+
+2. 先核对 migration/server_transfer_20261120/environment_snapshot.json、pip_freeze_versions.txt 和 requirements.txt。原主环境 Python 3.10.20，Linux x86_64，PyTorch 2.12.0+cu126，NumPy 1.26.4，SciPy 1.15.3，pandas 2.3.3，h5py 3.16.0，PyYAML 6.0.3，NeuroBench 2.3.0。这些是实际安装快照，不是新服务器兼容性保证。
+   在新服务器新建独立环境，按硬件/驱动选择匹配的 PyTorch CUDA 构建，其余优先匹配锁定版本。requirements.txt 的 torch 含 +cu126 后缀，默认包源未必能解析；先确认所用官方构建来源，不可静默替换版本后声称原样复现。完整 pip 快照来自共享主环境，含非本项目依赖，仅作为恢复证据，不必盲目全装。
+   NoMAD 原生环境为 .venvs/nomad_native（Python 3.7/TensorFlow 时代依赖），应独立检查；跨路径搬动后的 shebang、解释器和动态库可能需重建。data/.tools/dandi_venv/bin/python 原本是指向旧 mtenv 的绝对软链接，需要修复/重建。
+
+3. run.sh 默认 Python 是旧绝对路径；无需改源文件即可覆盖：
+   export WORK_PROJECT_PYTHON='/your/new/environment/bin/python'
+   ./run.sh -m src.body.trainers.train_reaching_baselines --help
+   路径含空格，所有 shell 路径都要加引号。
+
+4. 单独放回/挂载原数据：
+   data/raw/odoherty_sabes_reaching/*.mat
+   data/raw/dandi/000688/sub-*/sub-*_behavior+ecephys.nwb
+   DANDI 固定版与校验元信息保留在 data/raw/dandi/000688/download_metadata/；角色清单另见 reports/dandi_aer_validation_20261029/selected_sessions.csv。
+   原始数据/缓存未恢复时，可以阅读论文、汇总表与归档预测，但不能期待训练或真实数据 smoke 直接成功。缓存应按原配置在新目录重建；缓存 key 可能受绝对路径影响。不要覆写历史归一化、封存或伪造完成记录。
+
+5. 路径迁移尚需新服务器核对：
+   src/body/utils/local_artifacts.py 当前只把 /home/liudemao/my_proj 映射到运行项目根，并处理旧 validator/NeuroBench 路径；它尚未普遍映射 /home/liudemao/work project。新阶段 JSON/封存/脚本可能直接保留后者。
+   同路径部署可减少这类变化；换根目录时，在运行读取层增加旧根→新根映射并定向验证。不要对所有历史 JSON、checkpoint、报告做全局替换，否则会破坏保存的 hash/seal；个别使用标准 json 的读取链也须检查。
+   本次只归档，没有将整个项目改写成可任意路径运行的新版，也没有在目标服务器做运行验证。
+
+6. 先做 imports、CLI help 和合成输入模型检查，再恢复真实数据/缓存后做定向验证。tools/verify_project.py 的 smoke 依赖真实 MAT、C.3 raw_cache、GRU/TCN checkpoint，不适用于刚解压的数据集排除包。该工具还会改写旧 migration/SMOKE_VERIFIED.json/TESTS_VERIFIED.json；运行前保留历史快照，新验收写入新的带日期目录。
+   长训练放进 tmux，记录设备、CUDA_VISIBLE_DEVICES 映射、资源预算、日志和退出码。历史队列不自动启动。新研究在新输出目录登记协议，不覆盖历史实验。
+
+九、交给新 Codex 的第一条指令
+
+“请先阅读 PROJECT_OVERVIEW_FOR_CODEX.txt、README.md 和当前相关最终报告，核对新服务器 Python/GPU、原始数据位置和旧绝对路径。先向我概述研究目标、已完成结果及限制。优先理解 2026-10-30 Indy AER 诊断和 2026-11-09 论文；不要自动续跑旧队列，不改历史 hash/seal 或覆盖实验结果。完成迁移环境核对后，再按我明确提出的新研究任务继续。”

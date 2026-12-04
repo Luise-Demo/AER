@@ -1,0 +1,41 @@
+extends: configs/reaching/phaseC1_part_c.yaml
+experiment: indy_phaseC2_matched_aer_v1
+outputs:
+  phaseC1_root: outputs/reaching/phaseC2_aer
+  phaseC2_root: outputs/reaching/phaseC2_aer
+phaseC1:
+  progress_poll_seconds: 1800
+phaseC2:
+  previous_root: outputs/reaching/phaseC1_encoder_adapter
+  source_families: [m3, m6]
+  e1_rank: 8
+  e1_budget: 6
+  e1_use_o: true
+  primary_context_seconds: 60
+  architecture_selection_split: validation
+  selection_tolerance_r2: 0.005
+  equivalence_margin_r2: 0.01
+  ranks: [2, 4, 8]
+  budgets: [6, 12, 24]
+  primary_budgets: [6, 12]
+  source_identity_weight: 0.0001
+  target_trust_weight: 0.0001
+  channel_diagonal_weight: 0.0001
+  channel_mixing_weight: 0.0001
+  fullhyper_trust_weight: 0.01
+  context_width: 32
+  context_head_width: 32
+  screen_seed: 0
+  followup_seeds: [1, 2]
+  bootstrap_samples: 5000
+  bootstrap_seed: 20260912
+  ldf_source_future_steps: 96
+  ldf_source_current_weight: 1.0
+  ldf_source_future_weight: 1.0
+  ldf_source_selection: validation_current
+  ldf_decoder: linear_per_horizon
+  future_adaptation_horizons_ms: [64, 128, 256]
+  future_selection_horizons_ms: [128, 256]
+  optional_joint_refinement: false
+  optional_loco: false
+  secondary_cross_horizon: true

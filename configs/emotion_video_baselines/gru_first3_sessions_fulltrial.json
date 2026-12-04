@@ -1,0 +1,68 @@
+{
+  "data_root": "data/raw/emotion_video_trail",
+  "input": {
+    "channels": 59,
+    "samples": null,
+    "sampling_rate": 200,
+    "amplitude_divisor": 100.0,
+    "sequence": "all original samples, no truncation/resampling"
+  },
+  "train": {
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "max_epochs": 100,
+    "patience": 15,
+    "weight_decay": 0.0,
+    "gradient_clip_norm": 5.0,
+    "selection": "val_macro_f1",
+    "torch_threads": 2,
+    "amp": false
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "class_order": [
+    0,
+    1,
+    2
+  ],
+  "small_group_n": 20,
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 271828,
+  "run_id": "20261124_gru_first3_sessions_fulltrial",
+  "base_run": "outputs/emotion_video_baselines/20261124_first10s",
+  "report_root": "reports/emotion_video_baselines/20261124_gru_first3_sessions_fulltrial",
+  "models": {
+    "gru": {
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "pooling": "time_mean"
+    }
+  },
+  "split_seed": 20261124,
+  "source_session_count": 3,
+  "internal_validation_fraction": 0.2,
+  "session_order_rule": "minimum EEG start_time per session, cross-checked against event_start_time and recording_start_time",
+  "internal_stratification": "connected group label x session set",
+  "refit_rule": "reinitialize with original seed, all eligible source presentations, exactly that seed selected epoch; no validation/early stopping in refit",
+  "test_policy": "all three final checkpoints sealed before any new test inference",
+  "preprocessing": "float32 raw microvolt / np.float32(100); all59 channels, existing CAR; no fitted transforms",
+  "prior_exposure_note": "These recordings were evaluated in the earlier baseline suite; this is a fixed new protocol on existing data, not a new unseen prospective dataset.",
+  "configuration_name": "gru_first3_sessions_fulltrial",
+  "first10s_run": "outputs/emotion_video_baselines/20261124_gru_first3_sessions",
+  "output_root": "outputs/emotion_video_baselines/20261124_gru_first3_sessions_fulltrial",
+  "variable_length": "dense unidirectional GRU, valid-length masked mean; padded states excluded from loss and gradients; complete BPTT; no length buckets",
+  "numerical_checks": {
+    "probability_atol": 1e-05,
+    "rtol": 0,
+    "prefix_atol": 0,
+    "predeclared_before_smoke": true
+  },
+  "split_policy": "byte-copy first10s split manifest; no reassignment",
+  "comparison": "three separately trained pairs, seedwise differences fulltrial - first10s; no ensemble"
+}

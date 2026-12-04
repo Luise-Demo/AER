@@ -1,0 +1,17 @@
+extends: base.yaml
+track: external
+animal: indy
+budgets: [single_source, multisource]
+versions: [native_check, unified, native_time_sensitivity]
+methods: [aer, snn, mpa, lfads, nomad]
+unified_candidate:
+  stride_ms: 20
+  count_ms: 20
+  count_interval: left_open_right_closed
+  history_ms: 400
+  behavior_grid_ms: 4
+  behavior_lag_ms: 50
+  reset: every_query_full_chain
+  status: feasibility_gate_required
+target_validation_fraction: 0.2
+training_target_behavior_evaluation: forbidden

@@ -1,0 +1,16 @@
+extends: base.yaml
+track: cross_animal
+directions: [indy_to_loco, loco_to_indy]
+source_validation: last_20_percent_dates
+budgets: [natural, matched]
+matched_train_sessions: 6
+matched_validation_sessions: 2
+matched_subset_repeats: 1
+methods: [frozen, moments, aer]
+diagnostics:
+  after_bidirectional_model_lock: true
+  same_session_loco: [ridge, gru]
+  labeled_seconds: [5, 30, 60]
+  paths: [readout, input, both]
+  validation_fraction: 0.2
+  query_after_seconds: 60

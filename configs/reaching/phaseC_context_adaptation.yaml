@@ -1,0 +1,61 @@
+extends: configs/reaching/phaseB_cross_session_drift.yaml
+experiment: indy_phaseC_context_adaptation_v1
+outputs:
+  phaseC_root: outputs/reaching/phaseC
+phaseC:
+  protocols: [chronological, time_stratified]
+  seeds: [0, 1, 2]
+  context_seconds: [5, 15, 30, 60, 120]
+  primary_context_seconds: [30, 60]
+  context_chunk_steps: 1000
+  context_repeats: 3
+  reference_seed: 20260908
+  reference_chunks: 8
+  ranks_E: [2, 4, 8]
+  ranks_F: [2, 4, 8]
+  context_width: 32
+  hidden_width: 32
+  query_batch_size: 192
+  evaluation_batch_size: 384
+  episodes_per_session: 2
+  epochs: 50
+  patience: 8
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  validation_sample_step: 8
+  training_sample_step: 4
+  evaluation_sample_step: 1
+  selection_tolerance_r2: 0.005
+  recovery_denominator_min: 0.01
+  canonical_context_seconds: 60
+  oracle_epochs: 35
+  oracle_patience: 6
+  oracle_sample_step: 16
+  oracle_validation_sample_step: 16
+  function_bank_source_states: 1024
+  function_bank_states_per_session: 128
+  basis_ridge: 0.000001
+  diagnostic_stride: 16
+  future_steps: [16, 32, 64]
+  common_max_future_steps: 96
+  lambda_current: 1.0
+  lambda_future: 1.0
+  lambda_flow: 0.1
+  lambda_coef: 0.01
+  lambda_min: 0.0001
+  lambda_stable: 0.0001
+  perturbation_sigma: 0.01
+  tta_steps: [1, 5, 10, 20]
+  tta_learning_rate: 0.01
+  bootstrap_samples: 5000
+  bootstrap_seed: 20260908
+  gpu_poll_seconds: 1800
+  gpu_max_utilization: 10
+  gpu_max_memory_used_mb: 2048
+  gpu_min_memory_free_mb: 20000
+  require_no_compute_processes: true
+  c0_r2_tolerance: 0.000002
+  optional_joint_C4: false
+  synthetic_track: false
+  loco_extension: false

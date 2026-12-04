@@ -1,0 +1,26 @@
+extends: configs/reaching/phaseC2_part_b.yaml
+experiment: indy_phaseC2_matched_future_v1
+phaseC1_partC:
+  teacher_state_weight: 0.0
+phaseC2_partC:
+  require_actual_AER_selection_lock: true
+  source_future_steps: 96
+  source_future_head_kind: independent_linear
+  source_initialization: reconstruct_M6_encoder_D0_then_new_future_heads
+  source_selection_metric: validation_current_r2
+  source_current_weight: 1.0
+  source_future_weight: 1.0
+  source_latent_teacher_weight: 0.0
+  oracle_latent_teacher_weight: 0.0
+  direct_future_correction: affine_effective_head_weights_and_biases
+  controller: frozen_relative_Cx_and_new_relative_Cz
+  use_F_derived_context_diagnostics: false
+  K_candidates: [2, 4, 8]
+  K_selection: common_F_and_direct_seed0_validation_reconstruction
+  K_tolerance_r2: 0.005
+  cross_uses_main_K: true
+  primary_future_outputs: coefficient_only_no_gate
+  extra_context_seconds: [5, 15, 120]
+  extra_context_style: first
+  extra_context_refitting: false
+  optional_temporal_basis_source: false

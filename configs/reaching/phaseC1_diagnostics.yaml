@@ -1,0 +1,20 @@
+extends: configs/reaching/phaseC1_encoder_adapter.yaml
+phaseC1_diagnostics:
+  source_context_seconds: 60
+  target_context_seconds: [60, 30]
+  context_style: first
+  common_probe_dimension: 16
+  ridge: 0.01
+  probe_horizons_ms: [0, 64, 128, 256]
+  probe_train_max_origins: 4096
+  query_stride: 4
+  raw_block_steps: 1000
+  minimum_samples_per_behavior_bin: 100
+  minimum_shared_behavior_bins: 12
+  rank_bootstrap_samples: 200
+  canonical_blocks_per_session: 3
+  canonical_seed: 0
+  primary_statistic_context_seconds: 60
+  bootstrap_samples: 5000
+  bootstrap_seed: 20260909
+  claim_scope: descriptive_geometry_and_frozen_probe_transfer

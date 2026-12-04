@@ -1,0 +1,20 @@
+extends: configs/reaching/phaseC2_aer.yaml
+phaseC2_partB:
+  version: aer_v1
+  use_o: true
+  base_screen_budget: 6
+  base_ranks: [2, 4, 8]
+  base_locations: [AER0, AER1, AER2, AER3, AER4]
+  combination_value_delta_vs_frozen: 0.01
+  combination_positive_folds: 2
+  architecture_selection_context_seconds: 60
+  checkpoint_selection_context_seconds: [30, 60]
+  primary_locations: [AER0, AER1, AER2, AER3, AER5, AER6]
+  fullhyper_head_width: 128
+  source_identity_weight: 0.0001
+  target_trust_weight: 0.0001
+  channel_diagonal_weight: 0.0001
+  channel_mixing_weight: 0.0001
+  fullhyper_trust_weight: 0.01
+  fullhyper_source_identity_weight: 0.01
+  epsilon: 0.00000001

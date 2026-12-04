@@ -1,0 +1,62 @@
+extends: configs/reaching/dynamics_controls.yaml
+
+experiment: reaching_pre_phase_c_f_structural_stochastic_v1
+
+data:
+  neural_region: M1
+
+outputs:
+  phaseB_root: outputs/reaching/phaseB
+  f_diagnostics_root: outputs/reaching/f_diagnostics
+  f_structural_root: outputs/reaching/f_structural
+
+latent_model:
+  evaluation_batch_size: 1024
+
+f_structural:
+  schema_version: 1
+  primary_region: M1
+  secondary_region: all
+  panel_sessions_per_stratum: 3
+  strata_abs_days:
+    early: [0, 30]
+    middle: [60, 100]
+    late: [150, 220]
+    far: [221, 10000]
+  panel_selection: evenly_spaced_date_rank_with_source_first_for_early_ties
+  confirmatory_selection: earliest_and_latest_panel_session_per_stratum
+  seed0_all_panel: true
+  confirmatory_seeds: [1, 2]
+  anchor_selection:
+    early: designated_original_source
+    middle: latest_panel_session_in_middle_stratum
+    late_far: latest_panel_session_in_far_stratum
+  evaluation_horizon_steps: [1, 16, 32, 64, 96]
+  report_horizon_steps: [32, 64]
+  direct_step_horizon_steps: [1, 4, 8, 16]
+  shared_timescale_steps: [1, 4, 8, 16, 32]
+  training_sample_step: 4
+  validation_sample_step: 4
+  candidate_epochs: 35
+  candidate_patience: 6
+  candidate_batch_size: 2048
+  candidate_learning_rate: 0.001
+  candidate_weight_decay: 0.0001
+  candidate_gradient_clip: 1.0
+  stochastic_samples: 50
+  coverage_levels: [0.5, 0.8, 0.95]
+  structured_low_ranks: [2, 4, 8]
+  function_anchor_bank_size: 5000
+  function_basis_components: [1, 2, 4, 8]
+  function_variance_thresholds: [0.8, 0.9, 0.95]
+  function_oracle_training_sample_step: 16
+  function_oracle_validation_sample_step: 8
+  function_oracle_epochs: 20
+  function_oracle_patience: 4
+  perturbation_sigma: [0.0, 0.01, 0.05, 0.10, 0.20]
+  session_bootstrap_samples: 5000
+  session_bootstrap_seed: 20260904
+  residual_acf_lags: [1, 2, 4, 8, 16, 32, 64]
+  controlled_f_gate:
+    execute_only_if_markov_and_stochastic_inadequate: true
+    causal_drive_dimensions: [2, 4, 8]

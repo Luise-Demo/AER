@@ -1,0 +1,43 @@
+extends: configs/reaching/phaseC3_source_base.yaml
+experiment: phaseC3_encoder_recurrence_explicit_flow_v1
+outputs:
+  phaseC3_root: outputs/reaching/phaseC3_encoder_F_audit
+phaseC3:
+  panel: outputs/reaching/f_structural/F_STRUCTURAL_SESSION_PANEL.csv
+  registry: outputs/reaching/dynamics_controls/indy_20160411_02/M1/dataset_metadata.json
+  seeds: [0, 1, 2]
+  source_families: [C, D, F]
+  encoders: [GRU, TCN]
+  tcn_widths: [32, 48, 64]
+  tcn_parameter_tolerance: 0.15
+  catastrophic_validation_current_gap: 0.10
+  source_lag_ms: 50.0
+  history_ms: 400
+  history_sensitivity_ms: [64, 128, 256, 400]
+  behavior_horizons_ms: [64, 128, 256, 384]
+  latent_diagnostic_horizons_ms: [4, 16, 32, 64, 128, 192, 256, 384, 400, 428, 512]
+  transition_horizons_ms: [4, 16, 32, 64, 128, 192, 256, 384]
+  future_teacher: independently_reset_fixed_window
+  current_loss_weight: 1.0
+  future_behavior_loss_weight: 1.0
+  latent_teacher_loss_weight: 1.0
+  common_origin_first: 109
+  common_future_guard_steps: 128
+  extraction_batch_size: 512
+  train_sample_step: 4
+  validation_sample_step: 4
+  test_sample_step: 1
+  diagnostic_train_max_samples: 30000
+  history_probe_lengths: [1, 2, 4]
+  ridge_alphas: [0.1, 1.0, 10.0, 100.0]
+  history_matched_pca_dimension: 16
+  canonical_block_steps: 1000
+  bootstrap_samples: 5000
+  bootstrap_seed: 20260914
+  equivalence_margin: 0.01
+  performance_subset_threshold: 0.03
+  performance_subset_selection: validation_current_F_models_seed_mean
+  optional_ffw: false
+  gpu_poll_seconds: 1800
+  progress_poll_seconds: 3600
+  tf32: false

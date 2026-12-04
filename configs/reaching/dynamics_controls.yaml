@@ -1,0 +1,33 @@
+extends: configs/reaching/dynamics.yaml
+
+experiment: odoherty_reaching_dynamics_controls_v1
+
+outputs:
+  control_root: outputs/reaching/dynamics_controls
+
+latent_model:
+  # Longer teacher/rollout tensors use more memory than the 128-ms experiment.
+  evaluation_batch_size: 192
+
+ablation_arms:
+  m6_nonlinear_future:
+    kind: residual_mlp
+    train_rollout_steps: 96
+    lambda_latent: 1.0
+    lambda_future_velocity: 1.0
+
+evaluation:
+  # 16 ms is retained in JSON; 32--384 ms are the primary report horizons.
+  future_horizon_steps: [4, 8, 16, 32, 48, 64, 96]
+  rollout_steps: 96
+
+temporal_controls:
+  local_linear_window_candidates: [5, 10]
+  # Validation-only selection emphasizes medium/long rollout horizons.
+  selection_horizon_steps: [16, 32, 48, 64, 96]
+
+phase_a:
+  regions: [M1, S1, all]
+  arms: [m3_no_dynamics, m6_nonlinear_future, direct_future_gru]
+  report_horizon_steps: [8, 16, 32, 48, 64, 96]
+
